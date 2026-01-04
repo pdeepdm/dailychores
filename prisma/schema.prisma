@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  password  String
+  role      String   // 'ADMIN' | 'USER'
+  points    Int      @default(0)
+  avatar    String?  // Emoji or URL
+  tasks     Task[]
+  createdAt DateTime @default(now())
+}
+
+model Task {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  
+  assignee    User      @relation(fields: [assigneeId], references: [id])
+  assigneeId  String
+  
+  status      String    // 'TODO', 'CLOSED', 'ACHIEVED'
+  rewardValue Int
+  
+  createdAt   DateTime  @default(now())
+  completedAt DateTime? // When kid marked as closed
+  achievedAt  DateTime? // When parent approved
+}
+
+model Reward {
+  id    String @id @default(uuid())
+  name  String
+  cost  Int
+  image String? // Emoji
+}
